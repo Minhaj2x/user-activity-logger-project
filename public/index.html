@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Activity Logger</title>
+</head>
+<body>
+  <h1>User Activity Tracker</h1>
+
+  <button id="trackBtn">Click Me!</button>
+
+  <form id="trackForm">
+    <input type="text" name="username" placeholder="Enter your name" required />
+    <button type="submit">Submit</button>
+  </form>
+
+  <script>
+    // Function to send event to server
+    async function logEvent(eventType) {
+      try {
+        const response = await fetch("/log", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            event: eventType,
+            timestamp: new Date().toISOString()
+          })
+        });
+
+        if (response.ok) {
+          console.log(`✅ Logged: ${eventType}`);
+        } else {
+          console.error("❌ Failed to log event");
+        }
+      } catch (error) {
+        console.error("⚠️ Error sending event:", error);
+      }
+    }
+
+    // Button click tracking
+    document.getElementById("trackBtn").addEventListener("click", () => {
+      logEvent("Button clicked");
+    });
+
+    // Form submission tracking
+    document.getElementById("trackForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      logEvent("Form submitted");
+    });
+
+    // Listen for batch summaries from server
+    const evtSource = new EventSource("/summary");
+    evtSource.onmessage = function(event) {
+      console.log("📊 Batch Summary:", event.data);
+    };
+  </script>
+</body>
+</html>
